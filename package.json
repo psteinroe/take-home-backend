@@ -22,7 +22,8 @@
 		"@supabase/supabase-js": "2.38.4",
 		"graphile-worker": "0.16.6",
 		"hono": "4.6.8",
-		"uuid": "^11.1.0"
+		"uuid": "^11.1.0",
+		"zod": "^4.0.10"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.1.1",

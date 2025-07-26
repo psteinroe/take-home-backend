@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Task } from "graphile-worker";
+import { validateContactsArray } from "../api/validation";
 
 interface ImportJobPayload {
 	jobId: string;
@@ -50,10 +51,18 @@ const processImportJob: Task = async (payload, { logger }) => {
 		throw new Error(`Failed to parse contacts JSON: ${err.message}`);
 	}
 
-	logger.info(`Worker: Parsed ${contacts.length} contacts. Inserting into database...`);
+	// Validate contacts before inserting
+	const validationResult = validateContactsArray(contacts);
+	if (!validationResult.success) {
+		logger.error(`Worker: Contact validation failed: ${JSON.stringify(validationResult.errors)}`);
+		throw new Error(`Contact validation failed: ${JSON.stringify(validationResult.errors)}`);
+	}
+
+	const validatedContacts = validationResult.data!;
+	logger.info(`Worker: Validated ${validatedContacts.length} contacts. Inserting into database...`);
 
 	// Insert contacts into the contacts table
-	const rows = contacts.map((contact) => ({
+	const rows = validatedContacts.map((contact) => ({
 		name: contact.name,
 		email: contact.email,
 		source,

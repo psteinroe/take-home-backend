@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { SupabaseStorageService } from '../../services/storageService';
 import { JobQueueService } from '../../services/jobQueueService';
 import { createClient } from '@supabase/supabase-js';
+import { validateImportRequest } from '../validation';
 
 const importRoute = new Hono();
 
@@ -18,20 +19,27 @@ importRoute.post('/', async (c) => {
   try {
     const body = await c.req.json<ImportRequest>();
 
-    if (!body.source || !Array.isArray(body.data)) {
-      return c.json({ error: 'Invalid payload' }, 400);
+    // Validate the request data
+    const validationResult = validateImportRequest(body);
+    if (!validationResult.success) {
+      return c.json({ 
+        error: 'Validation failed', 
+        details: validationResult.errors 
+      }, 400);
     }
+
+    const validatedData = validationResult.data!;
     const jobId = `import-${uuidv4()}`;
     const bucket = 'imports';
     const path = `${jobId}.json`;
 
-    const uploadResult = await storageService.uploadJson(bucket, path, body.data);
+    const uploadResult = await storageService.uploadJson(bucket, path, validatedData.data);
     if (!uploadResult.success) {
       return c.json({ error: uploadResult.error || 'Failed to upload data' }, 500);
     }
 
     // Enqueue job in Graphile Worker
-    const queueResult = await jobQueueService.enqueueImportJob(jobId, body.source, path);
+    const queueResult = await jobQueueService.enqueueImportJob(jobId, validatedData.source, path);
     console.log('Queue result:', queueResult);
     if (!queueResult.success) {
       return c.json({ error: queueResult.error || 'Failed to enqueue job' }, 500);
