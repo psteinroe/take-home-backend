@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { createClient } from "@supabase/supabase-js";
 import { Hono } from "hono";
+import importRoute from "./routes/import";
 
 // import { quickAddJob } from "graphile-worker";
 // import { ImportRequest, ImportResponse } from "./types";
@@ -14,10 +15,7 @@ const supabase = createClient(
 
 const connectionString = process.env.DATABASE_URL!;
 
-app.post("/import", async (c) => {
-	// TODO
-	return c.json({ message: "TODO" }, 501);
-});
+app.route("/import", importRoute);
 
 app.get("/health", async (c) => {
 	return c.text("OK", 200);
