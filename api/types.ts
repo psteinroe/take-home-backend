@@ -1,8 +1,8 @@
 export interface ImportRequest {
 	source: string;
-	data: Record<string, unknown>[];
+	data: Array<{ name: string; email: string }>;
 }
 
 export interface ImportResponse {
-	jobId: number;
+	jobId: string;
 }
