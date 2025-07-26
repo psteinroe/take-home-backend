@@ -3,23 +3,23 @@ import { z } from 'zod';
 // Contact validation schema
 export const ContactSchema = z.object({
   name: z
-    .string()
+    .string({ error: 'Name is required' })
     .min(1, 'Name is required')
     .max(255, 'Name must be less than 255 characters')
     .trim(),
   email: z
-    .string()
+    .string({ error: 'Email is required' })
     .min(1, 'Email is required')
-    .email('Invalid email format')
-    .max(255, 'Email must be less than 255 characters')
+    .trim()
     .toLowerCase()
-    .trim(),
+    .email('Invalid email format')
+    .max(255, 'Email must be less than 255 characters'),
 });
 
 // Import request validation schema
 export const ImportRequestSchema = z.object({
   source: z
-    .string()
+    .string({ error: 'Source is required' })
     .min(1, 'Source is required')
     .max(100, 'Source must be less than 100 characters')
     .trim(),
