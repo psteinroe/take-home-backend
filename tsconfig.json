@@ -13,9 +13,17 @@
 		"outDir": "./dist",
 		"baseUrl": ".",
 		"paths": {
-			"@/*": ["./*"]
+			"@/*": ["src/*"]  
 		}
 	},
-	"include": ["**/*.ts", "**/*.tsx", "tasks/import.js"],
-	"exclude": ["node_modules", "dist"]
+	"include": [
+		"src/**/*.ts", 
+		"src/**/*.tsx",
+		"src/tests/**/*.ts"  
+	],
+  	"exclude": [
+		"node_modules", 
+		"dist",
+		"src/tests/**/*.test.ts"  
+	]
 }
